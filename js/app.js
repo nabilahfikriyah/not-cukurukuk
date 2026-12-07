@@ -1,4 +1,4 @@
-/* cukurukuk'nt - aplikasi dashboard
+/* cukurukukn't - aplikasi dashboard
    Akun dan riwayat pada versi ini disimpan di browser (mode demo).
    Format MQTT yang diterima fleksibel: {"angle": 25, "posture":"bad"}
    atau {"angle":25,"flex":120,"posture":"good"}.
