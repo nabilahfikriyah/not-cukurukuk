@@ -1,5 +1,5 @@
 /*
-  Konfigurasi website cukurukuk'nt
+  Konfigurasi website cukurukukn't
   ---------------------------------------------------------------
   1) Buat user MQTT di EMQX Cloud (Access Control > Authentication).
      Sebaiknya BUAT USER KHUSUS WEB yang hanya boleh SUBSCRIBE
@@ -15,7 +15,7 @@ window.CKNT_CONFIG = {
   MQTT_PASS: "Device07",
 
   // Topik: <TOPIC_ROOT>/<ID alat>/status  dan  <TOPIC_ROOT>/<ID alat>/online
-  TOPIC_ROOT: "cukurukuknt",
+  TOPIC_ROOT: "cukurukukn't",
 
   // Hanya untuk garis bantu di grafik (nilai asli diatur di kode alat)
   ANGLE_ON: 40
