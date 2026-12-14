@@ -28,6 +28,8 @@
   let currentUser = null;
   let client = null;
   let chart = null;
+  let bleDevice = null;
+  let bleCharacteristic = null;
   let lastBad = false;
   let badStartedAt = null;
   let muted = false;
@@ -140,6 +142,7 @@
   function logout() {
     currentUser = null;
     write(STORAGE_SESSION, null);
+    disconnectBle();
     disconnectMqtt();
     updateNav();
     location.hash = "#/";
@@ -314,6 +317,138 @@
     setText("rankXp", xp); setText("rankNext", next ? "Berikutnya: " + next.name + " (" + next.min + " XP)" : "Rank tertinggi!");
     if ($("rankBar")) $("rankBar").style.width = (next ? Math.min(100, (xp - rank.min) / (next.min - rank.min) * 100) : 100) + "%";
   }
+   
+// ================= BLUETOOTH BLE =================
+
+const BLE_SERVICE_UUID =
+  "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+
+const BLE_TX_UUID =
+  "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+async function connectBle() {
+  if (!navigator.bluetooth) {
+    toast("Browser belum mendukung Web Bluetooth. Gunakan Chrome.");
+    return;
+  }
+
+  if (!currentUser) {
+    toast("Silakan masuk terlebih dahulu.");
+    return;
+  }
+
+  try {
+    setText("bleStatus", "Bluetooth: mencari perangkat...");
+
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ name: "CUKURUKUK_BLE" }],
+      optionalServices: [BLE_SERVICE_UUID]
+    });
+
+    bleDevice.addEventListener(
+      "gattserverdisconnected",
+      () => {
+        setText("bleStatus", "Bluetooth: terputus");
+        setChip("chipDevice", "Alat: offline", "off");
+        $("btnBleConnect").disabled = false;
+        $("btnBleDisconnect").disabled = true;
+      }
+    );
+
+    const server = await bleDevice.gatt.connect();
+
+    const service =
+      await server.getPrimaryService(BLE_SERVICE_UUID);
+
+    bleCharacteristic =
+      await service.getCharacteristic(BLE_TX_UUID);
+
+    await bleCharacteristic.startNotifications();
+
+    bleCharacteristic.addEventListener(
+      "characteristicvaluechanged",
+      handleBleData
+    );
+
+    setText("bleStatus", "Bluetooth: terhubung");
+    $("btnBleConnect").disabled = true;
+    $("btnBleDisconnect").disabled = false;
+
+    toast("Bluetooth berhasil terhubung!");
+  } catch (error) {
+    console.error("BLE error:", error);
+    setText("bleStatus", "Bluetooth: gagal terhubung");
+    toast("Gagal menghubungkan Bluetooth: " + error.message);
+  }
+}
+
+// Menerima data BLE dan meneruskannya ke EMQX
+function handleBleData(event) {
+  const raw = new TextDecoder().decode(
+    event.target.value
+  );
+
+  console.log("Data BLE:", raw);
+
+  let payload;
+
+  try {
+    payload = JSON.parse(raw);
+  } catch (error) {
+    console.warn("Data BLE belum berbentuk JSON:", raw);
+    return;
+  }
+
+  if (payload.angle === undefined) {
+    console.warn("Data belum memiliki nilai angle.");
+    return;
+  }
+
+  if (!client || !client.connected) {
+    setText("bleStatus", "BLE terhubung, MQTT belum siap");
+    return;
+  }
+
+  const deviceId = currentUser.device;
+
+  const topic =
+    `${cfg.TOPIC_ROOT}/${deviceId}/status`;
+
+  client.publish(
+    topic,
+    JSON.stringify(payload),
+    { qos: 0, retain: false },
+    (error) => {
+      if (error) {
+        console.error("Gagal publish MQTT:", error);
+        return;
+      }
+
+      console.log("Data diteruskan ke EMQX:", payload);
+      setText("bleStatus", "Bluetooth: terhubung • Data terkirim");
+    }
+  );
+}
+
+function disconnectBle() {
+  if (bleDevice && bleDevice.gatt.connected) {
+    bleDevice.gatt.disconnect();
+  }
+
+  bleDevice = null;
+  bleCharacteristic = null;
+
+  setText("bleStatus", "Bluetooth: belum terhubung");
+
+  if ($("btnBleConnect")) {
+    $("btnBleConnect").disabled = false;
+  }
+
+  if ($("btnBleDisconnect")) {
+    $("btnBleDisconnect").disabled = true;
+  }
+}
+
   function connectMqtt() {
     if (client || !currentUser || $("setSim")?.checked) return;
     if (!window.mqtt || !cfg.MQTT_URL || !cfg.MQTT_USER || cfg.MQTT_USER.startsWith("GANTI_")) {
@@ -367,6 +502,10 @@
     }, 2000);
   }
   function bindEvents() {
+    // Tombol koneksi Bluetooth
+    $("btnBleConnect")?.addEventListener("click", connectBle);
+
+    $("btnBleDisconnect")?.addEventListener("click", disconnectBle);
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     $("formLogin")?.addEventListener("submit", login);
     $("formRegister")?.addEventListener("submit", register);
