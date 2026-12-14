@@ -15,7 +15,7 @@ window.CKNT_CONFIG = {
   MQTT_PASS: "Device07",
 
   // Topik: <TOPIC_ROOT>/<ID alat>/status  dan  <TOPIC_ROOT>/<ID alat>/online
-  TOPIC_ROOT: "cukurukukn't",
+  TOPIC_ROOT: "cukurukuknt",
 
   // Hanya untuk garis bantu di grafik (nilai asli diatur di kode alat)
   ANGLE_ON: 40
