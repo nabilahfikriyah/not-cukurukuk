@@ -10,7 +10,7 @@
 */
 window.CKNT_CONFIG = {
   // WebSocket over TLS (port 8084), path /mqtt
-  MQTT_URL: "wss://zb1211cb.ala.asia-southeast1.emqxsl.com:8084/mqtt",
+  MQTT_URL: "uafcad18.ala.asia-southeast1.emqxsl.com",
   MQTT_USER: "Device07",
   MQTT_PASS: "Device07",
 
