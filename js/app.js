@@ -36,6 +36,10 @@
   let toastTimer = null;
   let simTimer = null;
   let audioContext = null;
+  
+  const alarmAudio = new Audio("assets/audio/alarm.mpeg");
+  alarmAudio.preload = "auto";
+  alarmAudio.volume = 1;
 
   function read(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -243,16 +247,15 @@
     return { angle, bad, raw: payload };
   }
   function playAlarm() {
-    if (muted || !$("setSound")?.checked) return;
-    try {
-      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      osc.frequency.value = 740; gain.gain.value = .08;
-      osc.connect(gain); gain.connect(audioContext.destination);
-      osc.start(); osc.stop(audioContext.currentTime + .18);
-    } catch (_) {}
-  }
+     if (muted || !$("setSound")?.checked) return;
+
+     alarmAudio.pause();
+     alarmAudio.currentTime = 0;
+
+     alarmAudio.play().catch(error => {
+       console.warn("Audio gagal diputar:", error);
+  });
+}
   function notifyBad(angle) {
     $("alertBanner").hidden = false;
     setText("alertAdvice", tips[0]);
@@ -503,8 +506,22 @@ function disconnectBle() {
   }
   function bindEvents() {
     // Tombol koneksi Bluetooth
-    $("btnBleConnect")?.addEventListener("click", connectBle);
+    $("btnEnableAudio")?.addEventListener("click", async () => {
+     try {
+       alarmAudio.muted = true;
+       await alarmAudio.play();
+       alarmAudio.pause();
+       alarmAudio.currentTime = 0;
+       alarmAudio.muted = false;
 
+    $("audioHint").hidden = true;
+       toast("Audio siap.");
+  } catch (error) {
+       alarmAudio.muted = false;
+       toast("Audio belum bisa diaktifkan. Coba klik kembali.");
+  }
+});
+     
     $("btnBleDisconnect")?.addEventListener("click", disconnectBle);
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     $("formLogin")?.addEventListener("submit", login);
