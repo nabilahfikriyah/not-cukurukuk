@@ -140,6 +140,36 @@
           <span class="chip chip-id">ID: <b id="chipId">-</b></span>
         </div>
       </div>
+    
+<!-- KONEKSI BLUETOOTH -->
+<div class="card" id="bleConnection">
+  <h3>Koneksi Perangkat</h3>
+  <p class="muted">
+    Hubungkan perangkat Cukurukuk melalui Bluetooth
+    untuk menerima data sensor.
+  </p>
+
+  <div class="row">
+    <button
+      class="btn"
+      id="btnBleConnect"
+      type="button">
+      Hubungkan Bluetooth
+    </button>
+
+    <button
+      class="btn btn-ghost"
+      id="btnBleDisconnect"
+      type="button"
+      disabled>
+      Putuskan Bluetooth
+    </button>
+  </div>
+
+  <p id="bleStatus" class="meta">
+    Bluetooth: belum terhubung
+  </p>
+</div>
 
       <div id="audioHint" class="note" hidden>
         🔇 Browser belum mengizinkan suara. <button class="link" id="btnEnableAudio" type="button">Ketuk untuk mengaktifkan alarm</button>
@@ -168,7 +198,7 @@
             <div class="gauge-text"><b id="angleText">--</b><small>°</small></div>
           </div>
           <h3 id="statusTitle">Menunggu data alat…</h3>
-          <p id="statusDesc" class="muted">Pastikan alat menyala dan terhubung Wi-Fi.</p>
+         <p id="statusDesc" class="muted">Pastikan alat menyala dan terhubung melalui Bluetooth.</p>
           <p id="metaLine" class="meta"></p>
         </article>
 
