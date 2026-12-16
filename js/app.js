@@ -503,24 +503,29 @@ function disconnectBle() {
       const angle = 12 + Math.random() * 48;
       processReading({ angle, bad: angle >= Number(cfg.ANGLE_ON || 40) });
     }, 2000);
-  }
-  function bindEvents() {
-    // Tombol koneksi Bluetooth
-    $("btnEnableAudio")?.addEventListener("click", async () => {
-     try {
-       alarmAudio.muted = true;
-       await alarmAudio.play();
-       alarmAudio.pause();
-       alarmAudio.currentTime = 0;
-       alarmAudio.muted = false;
+   }
+   function bindEvents() {
+  // Tombol koneksi Bluetooth
+     $("btnBleConnect")?.addEventListener("click", connectBle);
+     $("btnBleDisconnect")?.addEventListener("click", disconnectBle);
 
-    $("audioHint").hidden = true;
-       toast("Audio siap.");
-  } catch (error) {
-       alarmAudio.muted = false;
-       toast("Audio belum bisa diaktifkan. Coba klik kembali.");
-  }
-});
+  // Aktivasi audio alarm
+     $("btnEnableAudio")?.addEventListener("click", async () => {
+       try {
+         alarmAudio.muted = true;
+         await alarmAudio.play();
+         alarmAudio.pause();
+         alarmAudio.currentTime = 0;
+         alarmAudio.muted = false;
+
+      $("audioHint").hidden = true;
+         toast("Audio siap.");
+       } catch (error) {
+         alarmAudio.muted = false;
+         toast("Audio belum bisa diaktifkan. Coba klik kembali.");
+       }
+     });
+
      
     $("btnBleDisconnect")?.addEventListener("click", disconnectBle);
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
