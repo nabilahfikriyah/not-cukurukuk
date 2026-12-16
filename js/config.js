@@ -14,5 +14,5 @@ window.CKNT_CONFIG = {
   TOPIC_ROOT: "cukurukuknt",
 
   // Batas sudut leher
-  ANGLE_ON: 30
+  ANGLE_ON: 40
 };
