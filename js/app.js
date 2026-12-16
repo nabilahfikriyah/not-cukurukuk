@@ -525,9 +525,7 @@ function disconnectBle() {
          toast("Audio belum bisa diaktifkan. Coba klik kembali.");
        }
      });
-
-     
-    $("btnBleDisconnect")?.addEventListener("click", disconnectBle);
+  
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     $("formLogin")?.addEventListener("submit", login);
     $("formRegister")?.addEventListener("submit", register);
@@ -538,9 +536,6 @@ function disconnectBle() {
     });
     $("btnMute")?.addEventListener("click", () => { muted = !muted; $("btnMute").textContent = muted ? "🔊 Nyalakan alarm" : "🔇 Diamkan"; });
     $("btnAdvice")?.addEventListener("click", () => setText("alertAdvice", tips[Math.floor(Math.random() * tips.length)]));
-    $("btnEnableAudio")?.addEventListener("click", () => {
-      try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); audioContext.resume(); $("audioHint").hidden = true; toast("Audio siap."); } catch (_) {}
-    });
     $("btnNotif")?.addEventListener("click", async () => {
       if (!("Notification" in window)) return toast("Browser ini belum mendukung notifikasi.");
       const permission = await Notification.requestPermission();
