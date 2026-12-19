@@ -344,7 +344,7 @@ async function connectBle() {
     setText("bleStatus", "Bluetooth: mencari perangkat...");
 
     bleDevice = await navigator.bluetooth.requestDevice({
-     acceptAllDevices: true,
+     filters: [{ name: "CUKURUKUK_BLE" }],
      optionalServices: [BLE_SERVICE_UUID]
     });
 
